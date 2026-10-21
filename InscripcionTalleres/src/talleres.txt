@@ -1,0 +1,3 @@
+T-101;Java básico;2026-10-28;20
+T-102;POO con Java;2026-11-04;15
+T-103;Introducción a UML;2026-11-11;12
