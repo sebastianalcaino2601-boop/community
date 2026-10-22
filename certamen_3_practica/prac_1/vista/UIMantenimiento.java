@@ -63,7 +63,7 @@ public class UIMantenimiento {
 
     public void agregarPreventivo() {
         System.out.println("Ingrese codigo: "); String codigo = s.next();
-        System.out.println("Ingrese nombre: "); String fecha = s.next();
+        System.out.println("Ingrese fecha (dd/MM/yyyy): "); String fecha = s.next();
         LocalDate fech = LocalDate.parse(fecha, dtf);
         System.out.println("Ingrese costo por hora: "); int costoH = s.nextInt();
         System.out.println("Ingrese cantidad de horas: "); int horas = s.nextInt();
@@ -82,7 +82,7 @@ public class UIMantenimiento {
 
     public void agregaCorrectivo() {
         System.out.println("Ingrese codigo: "); String codigo = s.next();
-        System.out.println("Ingrese nombre: "); String fecha = s.next();
+        System.out.println("Ingrese fecha (dd/MM/yyyy): "); String fecha = s.next();
         LocalDate fech = LocalDate.parse(fecha, dtf);
         System.out.println("Ingrese costo por hora: "); int costoH = s.nextInt();
         System.out.println("Ingrese cantidad de horas: "); int horas = s.nextInt();

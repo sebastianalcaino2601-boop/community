@@ -74,53 +74,72 @@ public class ControladorMantenimiento {
     }
 
     public void cargarDesdeArchivo(String ruta) throws MantenimientoException {
-        if(ruta == null) {throw new MantenimientoException("La ruta debe ser válida");}
+        if (ruta == null || ruta.trim().isEmpty()) {
+            throw new MantenimientoException("La ruta debe ser válida");
+        }
 
         File arch = new File(ruta);
-        if(!arch.exists()) {throw new MantenimientoException("El archivo no existe en la ruta indicada.");}
-        try(Scanner s = new Scanner(arch)) {
-            while(s.hasNextLine()) {
-                String line = s.nextLine();
-                if(!line.trim().isEmpty()) {
-                    String[] datos = line.split(";");
+        if (!arch.exists()) {
+            throw new MantenimientoException("El archivo no existe en la ruta indicada.");
+        }
 
-                    switch (datos[0]) {
-                        case "TECNICO" -> {
-                            String rut = datos[1];
-                            String nombre = datos[2];
-                            EstadoTecnico estado = EstadoTecnico.valueOf(datos[3]);
+        try (Scanner s = new Scanner(arch)) {
+            s.useDelimiter("[;|\\r|\\n|\\s]+");
+
+            while (s.hasNext()) {
+                String tipo = s.next();
+
+                switch (tipo.toUpperCase()) {
+                    case "TECNICO" -> {
+                        String rut = s.next();
+                        String nombre = s.next();
+                        EstadoTecnico estado = EstadoTecnico.valueOf(s.next().toUpperCase());
+
+                        if (buscarTecnicoPorRut(rut).isEmpty()) {
                             tecnicos.add(new Tecnico(rut, nombre, estado));
                         }
-                        case "PREVENTIVO" -> {
-                            String codigo = datos[1];
-                            LocalDate fecha = LocalDate.parse(datos[2], dtf);
-                            int costoH = Integer.parseInt(datos[3]);
-                            int horas = Integer.parseInt(datos[4]);
-                            String rutTec = datos[5];
-                            Tecnico t = buscarTecnicoPorRut(datos[5]).orElseThrow(()-> new MantenimientoException("Ténico no encontrado."));
-                            boolean incluyeRepuestos = Boolean.parseBoolean(datos[6]);
-                            mantenimientos.add(new Preventivo(codigo,fecha, costoH, horas, t, incluyeRepuestos));
-                        }
-                        case "CORRECTIVO" -> {
-                            String codigo = datos[1];
-                            LocalDate fecha = LocalDate.parse(datos[2], dtf);
-                            int costoH = Integer.parseInt(datos[3]);
-                            int horas = Integer.parseInt(datos[4]);
-                            String rutTec = datos[5];
-                            Tecnico t = buscarTecnicoPorRut(datos[5]).orElseThrow(()-> new MantenimientoException("Ténico no encontrado."));
-                            int costoRepuestos = Integer.parseInt(datos[6]);
-                            mantenimientos.add(new Correctivo(codigo,fecha, costoH, horas, t, costoRepuestos));
-                        }
-                        default -> throw new MantenimientoException("El tipo de registro es inválido.");
                     }
+                    case "PREVENTIVO" -> {
+                        String codigo = s.next();
+                        LocalDate fecha = LocalDate.parse(s.next(), dtf);
+                        int costoH = s.nextInt();
+                        int horas = s.nextInt();
+                        boolean incluyeRepuestos = s.nextBoolean();
+                        String rutTec = s.next();
+
+                        Tecnico t = buscarTecnicoPorRut(rutTec).orElseThrow(() -> new MantenimientoException("Técnico no encontrado."));
+
+                        if (buscarMantenimientoPorCodigo(codigo).isEmpty()) {
+                            mantenimientos.add(new Preventivo(codigo, fecha, costoH, horas, t, incluyeRepuestos));
+                        }
+                    }
+                    case "CORRECTIVO" -> {
+                        String codigo = s.next();
+                        LocalDate fecha = LocalDate.parse(s.next(), dtf);
+                        int costoH = s.nextInt();
+                        int horas = s.nextInt();
+                        int costoRepuestos = s.nextInt();
+                        String rutTec = s.next();
+
+                        Tecnico t = buscarTecnicoPorRut(rutTec).orElseThrow(() -> new MantenimientoException("Técnico no encontrado."));
+
+                        if (buscarMantenimientoPorCodigo(codigo).isEmpty()) {
+                            mantenimientos.add(new Correctivo(codigo, fecha, costoH, horas, t, costoRepuestos));
+                        }
+                    }
+                    default -> throw new MantenimientoException("El tipo de registro es inválido: " + tipo);
                 }
             }
         } catch (FileNotFoundException e) {
             throw new MantenimientoException("No se localizo el archivo: " + e.getMessage());
-        } catch (NumberFormatException e) {
-            throw new MantenimientoException("El formato de números no es compatible: " + e.getMessage());
-        } catch (DateTimeException e) {
-            throw new MantenimientoException("Estado inválido: " + e.getMessage());
+        } catch (InputMismatchException | NumberFormatException e) {
+            throw new MantenimientoException("El formato de números o booleanos no es compatible: " + e.getMessage());
+        } catch (DateTimeParseException e) {
+            throw new MantenimientoException("Formato de fecha inválido en el archivo: " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            throw new MantenimientoException("Estado de técnico o tipo de registro inválido: " + e.getMessage());
+        } catch (NoSuchElementException e) {
+            throw new MantenimientoException("El archivo terminó inesperadamente o le faltan campos.");
         }
     }
 
