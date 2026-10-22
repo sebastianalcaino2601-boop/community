@@ -19,7 +19,7 @@ public class Correctivo extends Mantenimiento{
 
     @Override
     public String toString() {
-        return getCodigo() + ";" + getFecha().format(getDtf()) + ";" + getCostoHora() + ";" + getHoras() + ";"+ getTecnicoAsignado().getRut()
+        return "CORRECTIVO" + getCodigo() + ";" + getFecha().format(getDtf()) + ";" + getCostoHora() + ";" + getHoras() + ";"+ getTecnicoAsignado().getRut()
                 + ";" + costoRespuestos;
     }
 }

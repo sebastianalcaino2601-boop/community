@@ -7,18 +7,18 @@ public class Tecnico {
     private String nombre;
     private EstadoTecnico tecnico;
 
-    public Tecnico(String rut, String nombre, EstadoTecnico estado) throws MantenimientoException {
+    public Tecnico(String rut, String nombre, EstadoTecnico tecnico) throws MantenimientoException {
         if(rut == null || nombre == null) {
             throw new MantenimientoException("El rut o el nombre no pueden ser nulos.");
         }
         this.rut = rut;
         this.nombre = nombre;
-        this.tecnico = estado;
+        this.tecnico = tecnico;
     }
 
     public String getRut() {return rut;}
-    public String nombre() {return nombre;}
-    public EstadoTecnico tecnico() {return tecnico;}
+    public String getNombre() {return nombre;}
+    public EstadoTecnico getEstado() {return tecnico;}
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
@@ -28,12 +28,12 @@ public class Tecnico {
         this.rut = rut;
     }
 
-    public void setTecnico(EstadoTecnico tecnico) {
+    public void setEstado(EstadoTecnico tecnico) {
         this.tecnico = tecnico;
     }
 
     @Override
     public String toString() {
-        return rut + ";" + nombre + ";" + tecnico;
+        return "TECNICO" + ";"+ rut + ";" + nombre + ";" + getEstado();
     }
 }
