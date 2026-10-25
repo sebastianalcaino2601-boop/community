@@ -103,7 +103,7 @@ public class ControlLiga {
         return matriz;
     }
 
-    public void guarda()
+    //public void guarda()
     private Optional<Equipo> buscaEquipo(String nombre) {
         for(int i = 0; i<cantidadEquipos; i++) {
             if(equipos[i].getNombre().equals(nombre)) return Optional.of(equipos[i]);
