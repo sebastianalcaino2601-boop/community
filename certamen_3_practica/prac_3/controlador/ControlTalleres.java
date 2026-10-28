@@ -9,7 +9,7 @@ public class ControlTalleres {
     public static ControlTalleres getInstance() {return instance;}
     private ArrayList<Estudiante> estudiantes = new ArrayList<>();
     private ArrayList<Taller> talleres = new ArrayList<>();
-
+    private ControlTalleres(){}
     public void creaTaller(String codigo, String nombre, int cupos, Categoria categoria) throws TallerException{
         if(buscaTaller(codigo).isPresent()) throw new TallerException("El taller de código " + codigo + " ya existe.");
         if(cupos <= 0) throw new TallerException("Los cupos no pueden ser menores o iguales a 0.");
